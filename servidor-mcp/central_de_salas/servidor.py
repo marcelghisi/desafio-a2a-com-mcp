@@ -1,21 +1,62 @@
 """Tools e resources do servidor MCP central-de-salas."""
 
+from typing import Annotated
+
 from mcp.server import MCPServer
-from pydantic import BaseModel
+from mcp.server.mcpserver.exceptions import ToolError
+from pydantic import AfterValidator, BaseModel
 
 from central_de_salas.dados import Dados, Sala
+from central_de_salas.regras import ErroDeRegra, buscar_conflitos, ler_instante, validar_pedido
+from central_de_salas.reservas import Reservas
+
+
+def _exigir_iso_com_offset(texto: str) -> str:
+    ler_instante(texto)
+    return texto
+
+
+# why: o valor segue como string porque a resposta devolve a data como foi recebida.
+DataHora = Annotated[str, AfterValidator(_exigir_iso_com_offset)]
 
 
 class ListaDeSalas(BaseModel):
     salas: list[Sala]
 
 
+class ConflitoOut(BaseModel):
+    id: str
+    inicio: str
+    fim: str
+    responsavel: str
+
+
+class Disponibilidade(BaseModel):
+    sala: str
+    livre: bool
+    conflitos: list[ConflitoOut]
+
+
 def criar_servidor(dados: Dados) -> MCPServer:
     servidor = MCPServer("central-de-salas", version="1.0.0")
+    reservas = Reservas(dados.reservas)
 
     @servidor.tool(description="Lista todas as salas com capacidade e recursos.")
     def listar_salas() -> ListaDeSalas:
         return ListaDeSalas(salas=dados.salas)
+
+    @servidor.tool(description="Diz se uma sala esta livre no intervalo, e quais reservas conflitam.")
+    def consultar_disponibilidade(sala: str, inicio: DataHora, fim: DataHora) -> Disponibilidade:
+        try:
+            pedida, intervalo = validar_pedido(sala, inicio, fim, dados.salas)
+        except ErroDeRegra as erro:
+            raise ToolError(str(erro)) from erro
+        conflitos = buscar_conflitos(pedida.id, intervalo, reservas.todas())
+        return Disponibilidade(
+            sala=pedida.id,
+            livre=not conflitos,
+            conflitos=[ConflitoOut(**item.model_dump(exclude={"sala"})) for item in conflitos],
+        )
 
     @servidor.resource(
         "politica://uso",

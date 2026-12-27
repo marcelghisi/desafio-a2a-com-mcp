@@ -1,7 +1,7 @@
 # phase-01-a-ponte — Progress
 
 **Status:** in_progress
-**SIs:** 2/12 completed
+**SIs:** 3/12 completed
 
 ### SI-01.1 — Preparar os dois projetos Python
 - **Status:** completed
@@ -18,9 +18,11 @@
   - O log é uma linha JSON por request. Corpo acima de 1 MiB ou que não é JSON gera a linha com `method` e `id` nulos.
 
 ### SI-01.3 — Aplicar a política em consultar_disponibilidade
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 33 passing
+- **Observations:**
+  - A data é validada antes das regras de sala: com data inválida e sala inexistente no mesmo pedido, sai o erro da data.
+  - `Reservas.criar` e `buscar_alternativas` ainda não são usadas por nenhuma tool; entram no SI-01.4 e no SI-01.5.
 
 ### SI-01.4 — Reservar sala em intervalo livre
 - **Status:** pending
