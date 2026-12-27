@@ -1,7 +1,7 @@
 # phase-01-a-ponte — Progress
 
 **Status:** in_progress
-**SIs:** 5/12 completed
+**SIs:** 6/12 completed
 
 ### SI-01.1 — Preparar os dois projetos Python
 - **Status:** completed
@@ -40,9 +40,12 @@
   - Até o SI-01.6, um retry com `inputResponses` é tratado como pedido novo e pausa outra vez.
 
 ### SI-01.6 — Concluir a reserva no retry
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 24 passing; os outros 67 do `servidor-mcp` também passaram
+- **Observations:**
+  - O SDK recusa com `-32602` o retry com argumentos diferentes dos selados, antes de chegar à tool.
+  - Limitação aceita: o mesmo `requestState` pode ser usado mais de uma vez dentro dos 15 minutos, com escolhas diferentes, e cada uso cria uma reserva. Impedir isso exigiria guardar estado entre a pausa e o retry, o que o enunciado proíbe. Citar no README (SI-01.12).
+  - `main()` passou a aceitar o TTL como parâmetro, usado só pelo teste de expiração.
 
 ### SI-01.7 — Construir o agente como host MCP
 - **Status:** pending

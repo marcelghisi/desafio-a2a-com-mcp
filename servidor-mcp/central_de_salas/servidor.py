@@ -7,11 +7,13 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver import Context, RequestStateSecurity
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import (
+    INVALID_PARAMS,
     MISSING_REQUIRED_CLIENT_CAPABILITY,
     ClientCapabilities,
     ElicitationCapability,
     ElicitRequest,
     ElicitRequestFormParams,
+    ElicitResult,
     FormElicitationCapability,
     InputRequiredResult,
 )
@@ -116,8 +118,18 @@ def criar_servidor(dados: Dados, segredo: str, ttl_do_estado: float = TTL_DO_EST
     async def reservar_sala(
         sala: str, inicio: DataHora, fim: DataHora, responsavel: str, ctx: Context
     ) -> ReservaOut | InputRequiredResult:
+        escolhida = sala
+        if ctx.request_state is not None:
+            # invariant: no retry vale só o que foi selado. Os argumentos reenviados não são confiáveis.
+            pedido = PedidoSelado.model_validate_json(ctx.request_state)
+            resposta = _ler_escolha(ctx, pedido)
+            if resposta is None:
+                return ReservaOut(reservado=False, motivo="recusado")
+            escolhida = resposta
+            sala, inicio, fim, responsavel = pedido.sala, pedido.inicio, pedido.fim, pedido.responsavel
+
         pedida, intervalo = validar(sala, inicio, fim)
-        if buscar_conflitos(pedida.id, intervalo, reservas.todas()):
+        if buscar_conflitos(escolhida, intervalo, reservas.todas()):
             alternativas = buscar_alternativas(pedida, intervalo, dados.salas, reservas.todas())
             if not alternativas:
                 raise ToolError("Sem alternativas disponiveis no intervalo")
@@ -131,7 +143,7 @@ def criar_servidor(dados: Dados, segredo: str, ttl_do_estado: float = TTL_DO_EST
                     alternativas=[alternativa.id for alternativa in alternativas],
                 )
             )
-        criada = reservas.criar(pedida.id, inicio, fim, responsavel)
+        criada = reservas.criar(escolhida, inicio, fim, responsavel)
         return ReservaOut(
             reserva=criada.id,
             sala=criada.sala,
@@ -161,6 +173,19 @@ def _exigir_formulario(ctx: Context) -> None:
             message="O cliente nao declarou a capability de elicitation em form mode",
             data={"requiredCapabilities": {"elicitation": {"form": {}}}},
         )
+
+
+def _ler_escolha(ctx: Context, pedido: PedidoSelado) -> str | None:
+    """Devolve a sala escolhida, ou None se o usuário recusou."""
+    resposta = (ctx.input_responses or {}).get(CHAVE_DA_ESCOLHA)
+    if not isinstance(resposta, ElicitResult):
+        raise MCPError(code=INVALID_PARAMS, message="O retry nao trouxe a resposta da escolha de sala")
+    if resposta.action != "accept":
+        return None
+    escolhida = (resposta.content or {}).get("sala")
+    if escolhida not in pedido.alternativas:
+        raise MCPError(code=INVALID_PARAMS, message="A sala escolhida nao esta entre as alternativas oferecidas")
+    return escolhida
 
 
 def _pedir_escolha(pedido: PedidoSelado) -> InputRequiredResult:

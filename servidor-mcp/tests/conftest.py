@@ -9,7 +9,8 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -85,12 +86,20 @@ class ServidorReal:
 
 @pytest.fixture
 def servidor(tmp_path: Path) -> Iterator[ServidorReal]:
+    with subir_servidor(tmp_path, secrets.token_hex(32)) as real:
+        yield real
+
+
+@contextmanager
+def subir_servidor(
+    pasta: Path, segredo: str, argumentos: Sequence[str] = ("-m", "central_de_salas")
+) -> Iterator[ServidorReal]:
     porta = _porta_livre()
-    arquivo = tmp_path / "stderr.log"
-    ambiente = {**os.environ, "MCP_PORT": str(porta), "REQUEST_STATE_SECRET": secrets.token_hex(32)}
+    arquivo = pasta / f"stderr-{porta}.log"
+    ambiente = {**os.environ, "MCP_PORT": str(porta), "REQUEST_STATE_SECRET": segredo}
     with arquivo.open("wb") as saida:
         processo = subprocess.Popen(
-            [sys.executable, "-m", "central_de_salas"], cwd=RAIZ_DO_PROJETO, env=ambiente, stderr=saida
+            [sys.executable, *argumentos], cwd=RAIZ_DO_PROJETO, env=ambiente, stderr=saida
         )
     try:
         _esperar_subir(processo, porta, arquivo)

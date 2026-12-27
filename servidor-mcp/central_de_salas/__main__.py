@@ -7,16 +7,16 @@ import uvicorn
 
 from central_de_salas.dados import carregar_dados
 from central_de_salas.registro import RegistroDeRequests
-from central_de_salas.servidor import criar_servidor
+from central_de_salas.servidor import TTL_DO_ESTADO, criar_servidor
 
 HOST = "127.0.0.1"
 TAMANHO_MINIMO_DO_SEGREDO = 32
 
 
-def main() -> None:
+def main(ttl_do_estado: float = TTL_DO_ESTADO) -> None:
     segredo = ler_segredo()
     porta = int(os.environ.get("MCP_PORT", "7301"))
-    servidor = criar_servidor(carregar_dados(), segredo)
+    servidor = criar_servidor(carregar_dados(), segredo, ttl_do_estado)
     app = servidor.streamable_http_app(json_response=True, stateless_http=True, host=HOST)
     uvicorn.run(RegistroDeRequests(app), host=HOST, port=porta, log_level="warning")
 
