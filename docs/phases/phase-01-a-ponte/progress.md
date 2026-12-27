@@ -1,7 +1,7 @@
 # phase-01-a-ponte — Progress
 
 **Status:** in_progress
-**SIs:** 7/12 completed
+**SIs:** 8/12 completed
 
 ### SI-01.1 — Preparar os dois projetos Python
 - **Status:** completed
@@ -56,9 +56,11 @@
   - Os testes usam o Python de `servidor-mcp/.venv`, então as dependências dos dois projetos precisam estar instaladas.
 
 ### SI-01.8 — Modelar Tasks, estados e leitura do pedido
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 44 passing
+- **Observations:**
+  - O nome em `responsavel` pode ter espaços; campo repetido ou fora de ordem conta como fora do formato (escolha nossa).
+  - As Tasks ficam em memória sem limite nem expiração, como decidido em TD-05; somem quando o agente reinicia.
 
 ### SI-01.9 — Publicar o Agent Card e atender SendMessage e GetTask
 - **Status:** pending
