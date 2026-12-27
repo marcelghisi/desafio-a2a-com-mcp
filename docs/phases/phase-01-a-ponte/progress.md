@@ -1,7 +1,7 @@
 # phase-01-a-ponte — Progress
 
 **Status:** in_progress
-**SIs:** 10/12 completed
+**SIs:** 11/12 completed
 
 ### SI-01.1 — Preparar os dois projetos Python
 - **Status:** completed
@@ -79,9 +79,11 @@
   - Pontos para o README (SI-01.12): `_aplicar` em `ponte.py` transforma a pausa do MCP em pausa da Task; `HostMCP._responder` em `host_mcp.py` devolve o `requestState`.
 
 ### SI-01.11 — Aprovar no validador e cobrir o fluxo do avaliador
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 13 passing
+- **Observations:**
+  - Validador oficial: 36 de 36 e código de saída 0, sem nenhuma correção no código dos passos anteriores.
+  - O validador precisa de processos recém-iniciados: as reservas de uma execução mudam a seguinte. Citar no README (SI-01.12).
 
 ### SI-01.12 — Escrever o README e conferir em clone limpo
 - **Status:** pending
