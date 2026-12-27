@@ -7,7 +7,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import AfterValidator, BaseModel
 
 from central_de_salas.dados import Dados, Sala
-from central_de_salas.regras import ErroDeRegra, buscar_conflitos, ler_instante, validar_pedido
+from central_de_salas.regras import ErroDeRegra, Intervalo, buscar_conflitos, ler_instante, validar_pedido
 from central_de_salas.reservas import Reservas
 
 
@@ -37,9 +37,26 @@ class Disponibilidade(BaseModel):
     conflitos: list[ConflitoOut]
 
 
+class ReservaOut(BaseModel):
+    reserva: str | None = None
+    reservado: bool = True
+    sala: str | None = None
+    inicio: str | None = None
+    fim: str | None = None
+    responsavel: str | None = None
+    politica: str | None = None
+    motivo: str | None = None
+
+
 def criar_servidor(dados: Dados) -> MCPServer:
     servidor = MCPServer("central-de-salas", version="1.0.0")
     reservas = Reservas(dados.reservas)
+
+    def validar(sala: str, inicio: str, fim: str) -> tuple[Sala, Intervalo]:
+        try:
+            return validar_pedido(sala, inicio, fim, dados.salas)
+        except ErroDeRegra as erro:
+            raise ToolError(str(erro)) from erro
 
     @servidor.tool(description="Lista todas as salas com capacidade e recursos.")
     def listar_salas() -> ListaDeSalas:
@@ -47,15 +64,31 @@ def criar_servidor(dados: Dados) -> MCPServer:
 
     @servidor.tool(description="Diz se uma sala esta livre no intervalo, e quais reservas conflitam.")
     def consultar_disponibilidade(sala: str, inicio: DataHora, fim: DataHora) -> Disponibilidade:
-        try:
-            pedida, intervalo = validar_pedido(sala, inicio, fim, dados.salas)
-        except ErroDeRegra as erro:
-            raise ToolError(str(erro)) from erro
+        pedida, intervalo = validar(sala, inicio, fim)
         conflitos = buscar_conflitos(pedida.id, intervalo, reservas.todas())
         return Disponibilidade(
             sala=pedida.id,
             livre=not conflitos,
             conflitos=[ConflitoOut(**item.model_dump(exclude={"sala"})) for item in conflitos],
+        )
+
+    # invariant: async e sem await entre a checagem de conflito e a gravação. O SDK roda tools síncronas
+    # em threads, e dois pedidos simultâneos poderiam reservar a mesma sala.
+    @servidor.tool(
+        description="Reserva uma sala. Se o intervalo estiver ocupado, pergunta qual alternativa usar."
+    )
+    async def reservar_sala(sala: str, inicio: DataHora, fim: DataHora, responsavel: str) -> ReservaOut:
+        pedida, intervalo = validar(sala, inicio, fim)
+        if buscar_conflitos(pedida.id, intervalo, reservas.todas()):
+            raise ToolError("Sala ocupada no intervalo")
+        criada = reservas.criar(pedida.id, inicio, fim, responsavel)
+        return ReservaOut(
+            reserva=criada.id,
+            sala=criada.sala,
+            inicio=criada.inicio,
+            fim=criada.fim,
+            responsavel=criada.responsavel,
+            politica=dados.versao_da_politica,
         )
 
     @servidor.resource(

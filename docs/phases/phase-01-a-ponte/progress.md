@@ -1,7 +1,7 @@
 # phase-01-a-ponte — Progress
 
 **Status:** in_progress
-**SIs:** 3/12 completed
+**SIs:** 4/12 completed
 
 ### SI-01.1 — Preparar os dois projetos Python
 - **Status:** completed
@@ -25,9 +25,11 @@
   - `Reservas.criar` e `buscar_alternativas` ainda não são usadas por nenhuma tool; entram no SI-01.4 e no SI-01.5.
 
 ### SI-01.4 — Reservar sala em intervalo livre
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 8 passing, mais os 8 de `test_consultar.py` rodados de novo
+- **Observations:**
+  - Conflito devolve o erro provisório `Sala ocupada no intervalo`, que não está no enunciado; o SI-01.5 precisa trocá-lo pela pausa.
+  - `reservar_sala` é `async` e sem `await` entre a checagem e a gravação, porque o SDK roda tools síncronas em threads.
 
 ### SI-01.5 — Pausar a reserva em conflito com input_required
 - **Status:** pending

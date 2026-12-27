@@ -30,6 +30,10 @@ class Dados:
     reservas: list[Reserva]
     politica: str
 
+    @property
+    def versao_da_politica(self) -> str:
+        return self.politica.splitlines()[0].removeprefix("versao:").strip()
+
 
 def carregar_dados(pasta: Path = PASTA_DE_DADOS) -> Dados:
     return Dados(
