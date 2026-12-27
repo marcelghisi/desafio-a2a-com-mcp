@@ -1,7 +1,7 @@
 # phase-01-a-ponte — Progress
 
 **Status:** in_progress
-**SIs:** 9/12 completed
+**SIs:** 10/12 completed
 
 ### SI-01.1 — Preparar os dois projetos Python
 - **Status:** completed
@@ -72,9 +72,11 @@
   - Provisório até o SI-01.10: conflito termina em `TASK_STATE_FAILED`, e mensagem para Task existente recebe sempre `-32004`.
 
 ### SI-01.10 — Costurar a ponte entre as duas pausas
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 13 passing
+- **Observations:**
+  - Falha de conexão ou `requestState` expirado na continuação termina a Task em `TASK_STATE_FAILED`, como no Error Catalog; o cliente refaz o pedido.
+  - Pontos para o README (SI-01.12): `_aplicar` em `ponte.py` transforma a pausa do MCP em pausa da Task; `HostMCP._responder` em `host_mcp.py` devolve o `requestState`.
 
 ### SI-01.11 — Aprovar no validador e cobrir o fluxo do avaliador
 - **Status:** pending

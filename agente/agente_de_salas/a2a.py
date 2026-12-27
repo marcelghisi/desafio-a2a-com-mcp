@@ -13,12 +13,11 @@ from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
 from agente_de_salas.card import criar_card
-from agente_de_salas.host_mcp import FALHA_GENERICA, Concluida, Erro, HostMCP, Resultado, conectar
-from agente_de_salas.pedido import FORMATO_DO_PEDIDO, ler_pedido
+from agente_de_salas.host_mcp import conectar
+from agente_de_salas.ponte import Ponte
 from agente_de_salas.tarefas import RegistroDeTask, Tarefas
 
 VERSAO_A2A = "1.0"
-CAMPOS_DA_RESERVA = ("reserva", "sala", "inicio", "fim", "responsavel")
 
 JSON_INVALIDO = -32700
 REQUEST_INVALIDO = -32600
@@ -48,8 +47,8 @@ class MensagemRecebida:
 
 
 class ServicoA2A:
-    def __init__(self, host: HostMCP) -> None:
-        self._host = host
+    def __init__(self, ponte: Ponte) -> None:
+        self._ponte = ponte
         self._tarefas = Tarefas()
 
     async def atender(self, metodo: str, params: dict[str, Any], traceparent: str | None) -> dict[str, Any]:
@@ -73,48 +72,27 @@ class ServicoA2A:
                 # why: cada Task tem contexto próprio, e a spec manda recusar o contextId que não será usado.
                 raise ErroA2A(PARAMS_INVALIDOS, "contextId sem taskId nao e aceito: cada Task abre o seu contexto")
             tarefa = self._tarefas.abrir(mensagem.original, traceparent)
-            await self._processar_abertura(tarefa, mensagem.texto)
+            async with tarefa.trava:
+                await self._ponte.abrir(tarefa, mensagem.texto)
             return tarefa
 
         tarefa = self._buscar(mensagem.task_id)
         if mensagem.context_id not in (None, tarefa.context_id):
             raise ErroA2A(PARAMS_INVALIDOS, "contextId nao corresponde a Task")
-        raise ErroA2A(OPERACAO_NAO_SUPORTADA, "A Task nao aceita novas mensagens")
-
-    async def _processar_abertura(self, tarefa: RegistroDeTask, texto: str) -> None:
-        tarefa.trabalhar()
-        argumentos = ler_pedido(texto)
-        if argumentos is None:
-            tarefa.falhar(f"Pedido fora do formato: use {FORMATO_DO_PEDIDO}")
-            return
-        try:
-            abertura = await self._host.abrir(argumentos, tarefa.traceparent)
-        except Exception:
-            # why: sem isto, uma falha inesperada deixaria a Task presa em WORKING.
-            logger.exception("falha inesperada ao processar a Task %s", tarefa.id)
-            tarefa.falhar(FALHA_GENERICA)
-            return
-        tarefa.politica = abertura.politica
-        _aplicar(tarefa, abertura.resultado)
-
-
-def _aplicar(tarefa: RegistroDeTask, resultado: Resultado) -> None:
-    match resultado:
-        case Concluida(reserva):
-            conteudo = {campo: reserva.get(campo) for campo in CAMPOS_DA_RESERVA}
-            conteudo["politica"] = tarefa.politica
-            tarefa.concluir(f"Reserva {reserva['reserva']} confirmada na {reserva['sala']}.", conteudo)
-        case Erro(mensagem):
-            tarefa.falhar(mensagem)
-        case _:
-            tarefa.falhar("Conflito ainda sem suporte a pausa")
+        # invariant: uma continuação por vez. A segunda só vê a Task depois que a primeira terminou.
+        async with tarefa.trava:
+            if tarefa.pausa is None:
+                raise ErroA2A(OPERACAO_NAO_SUPORTADA, "A Task nao aceita novas mensagens")
+            tarefa.receber(mensagem.original)
+            await self._ponte.continuar(tarefa, tarefa.pausa, mensagem.texto, traceparent)
+        return tarefa
 
 
 def criar_app(url_do_mcp: str, url_do_endpoint: str) -> Starlette:
     @asynccontextmanager
     async def ciclo_de_vida(_: Starlette) -> AsyncIterator[dict[str, Any]]:
         async with conectar(url_do_mcp) as host:
-            yield {"servico": ServicoA2A(host)}
+            yield {"servico": ServicoA2A(Ponte(host))}
 
     async def card(_: Request) -> JSONResponse:
         return JSONResponse(criar_card(url_do_endpoint))
