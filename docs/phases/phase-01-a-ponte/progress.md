@@ -1,0 +1,66 @@
+# phase-01-a-ponte — Progress
+
+**Status:** in_progress
+**SIs:** 1/12 completed
+
+### SI-01.1 — Preparar os dois projetos Python
+- **Status:** completed
+- **Tests:** no tests
+- **Observations:**
+  - O `.gitignore` já existia no starter; foi ampliado com `.env.*`, `*.pyc` e `.pytest_cache/`.
+  - O clone limpo foi simulado com uma cópia dos arquivos versionáveis, porque nada deste passo está commitado.
+
+### SI-01.2 — Subir o servidor MCP com listar_salas e a política
+- **Status:** pending
+- **Tests:** —
+- **Observations:** none
+
+### SI-01.3 — Aplicar a política em consultar_disponibilidade
+- **Status:** pending
+- **Tests:** —
+- **Observations:** none
+
+### SI-01.4 — Reservar sala em intervalo livre
+- **Status:** pending
+- **Tests:** —
+- **Observations:** none
+
+### SI-01.5 — Pausar a reserva em conflito com input_required
+- **Status:** pending
+- **Tests:** —
+- **Observations:** none
+
+### SI-01.6 — Concluir a reserva no retry
+- **Status:** pending
+- **Tests:** —
+- **Observations:** none
+
+### SI-01.7 — Construir o agente como host MCP
+- **Status:** pending
+- **Tests:** —
+- **Observations:** none
+
+### SI-01.8 — Modelar Tasks, estados e leitura do pedido
+- **Status:** pending
+- **Tests:** —
+- **Observations:** none
+
+### SI-01.9 — Publicar o Agent Card e atender SendMessage e GetTask
+- **Status:** pending
+- **Tests:** —
+- **Observations:** none
+
+### SI-01.10 — Costurar a ponte entre as duas pausas
+- **Status:** pending
+- **Tests:** —
+- **Observations:** none
+
+### SI-01.11 — Aprovar no validador e cobrir o fluxo do avaliador
+- **Status:** pending
+- **Tests:** —
+- **Observations:** none
+
+### SI-01.12 — Escrever o README e conferir em clone limpo
+- **Status:** pending
+- **Tests:** —
+- **Observations:** none
