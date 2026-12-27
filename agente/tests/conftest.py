@@ -1,10 +1,11 @@
-"""Sobe o servidor MCP real e grava os requests que o agente envia a ele."""
+"""Sobe os dois processos reais e grava os requests que o agente envia ao servidor MCP."""
 
 import json
 import os
 import secrets
 import socket
 import subprocess
+import sys
 import threading
 import time
 import urllib.error
@@ -18,6 +19,7 @@ from typing import Any
 
 import pytest
 
+PROJETO_AGENTE = Path(__file__).resolve().parents[1]
 PROJETO_MCP = Path(__file__).resolve().parents[2] / "servidor-mcp"
 PYTHON_MCP = PROJETO_MCP / ".venv" / "bin" / "python"
 
@@ -55,6 +57,64 @@ def subir_servidor_mcp(pasta: Path, porta: int, segredo: str) -> Iterator[Servid
     try:
         esperar_porta(processo, porta, arquivo)
         yield ServidorMCP(porta, arquivo)
+    finally:
+        encerrar(processo)
+
+
+@dataclass
+class AgenteReal:
+    base: str
+    arquivo_stderr: Path
+
+    def enviar(
+        self,
+        texto: str,
+        *,
+        task_id: str | None = None,
+        headers: dict[str, str] | None = None,
+        **campos: Any,
+    ) -> dict[str, Any]:
+        mensagem = {"messageId": f"msg-{secrets.token_hex(6)}", "role": "ROLE_USER", "parts": [{"text": texto}]}
+        if task_id is not None:
+            mensagem["taskId"] = task_id
+        return self.rpc("SendMessage", {"message": {**mensagem, **campos}}, headers)
+
+    def rpc(self, metodo: str, params: Any, headers: dict[str, str] | None = None) -> dict[str, Any]:
+        corpo = {"jsonrpc": "2.0", "id": 7, "method": metodo, "params": params}
+        resposta = self.postar(json.dumps(corpo).encode(), headers)
+        assert resposta["id"] == 7
+        return resposta
+
+    def postar(self, corpo: bytes, headers: dict[str, str] | None = None) -> dict[str, Any]:
+        pedido = urllib.request.Request(
+            f"{self.base}/a2a",
+            data=corpo,
+            headers={"Content-Type": "application/json", **(headers or {})},
+            method="POST",
+        )
+        with urllib.request.urlopen(pedido, timeout=20) as resposta:
+            assert resposta.status == 200
+            return json.loads(resposta.read())
+
+
+@pytest.fixture
+def agente(tmp_path: Path, servidor_mcp: ServidorMCP) -> Iterator[AgenteReal]:
+    with subir_agente(tmp_path, servidor_mcp.url) as real:
+        yield real
+
+
+@contextmanager
+def subir_agente(pasta: Path, url_do_mcp: str) -> Iterator[AgenteReal]:
+    porta = porta_livre()
+    arquivo = pasta / f"agente-{porta}.log"
+    ambiente = {**os.environ, "AGENTE_PORT": str(porta), "MCP_URL": url_do_mcp}
+    with arquivo.open("wb") as saida:
+        processo = subprocess.Popen(
+            [sys.executable, "-m", "agente_de_salas"], cwd=PROJETO_AGENTE, env=ambiente, stderr=saida
+        )
+    try:
+        esperar_porta(processo, porta, arquivo)
+        yield AgenteReal(f"http://127.0.0.1:{porta}", arquivo)
     finally:
         encerrar(processo)
 

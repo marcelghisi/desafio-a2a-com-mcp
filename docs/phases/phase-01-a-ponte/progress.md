@@ -1,7 +1,7 @@
 # phase-01-a-ponte — Progress
 
 **Status:** in_progress
-**SIs:** 8/12 completed
+**SIs:** 9/12 completed
 
 ### SI-01.1 — Preparar os dois projetos Python
 - **Status:** completed
@@ -63,9 +63,13 @@
   - As Tasks ficam em memória sem limite nem expiração, como decidido em TD-05; somem quando o agente reinicia.
 
 ### SI-01.9 — Publicar o Agent Card e atender SendMessage e GetTask
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 35 passing
+- **Observations:**
+  - Códigos `-32001`, `-32004` e `-32009` conferidos no texto da spec da A2A (seções 5.4 e 9.5).
+  - A spec manda ler `A2A-Version` ausente como 0.3; o agente lê como 1.0, porque o validador e os exemplos não enviam o header. Citar no README (SI-01.12).
+  - Mensagem sem `taskId` mas com `contextId` é recusada com `-32602`: cada Task abre o seu contexto (escolha nossa).
+  - Provisório até o SI-01.10: conflito termina em `TASK_STATE_FAILED`, e mensagem para Task existente recebe sempre `-32004`.
 
 ### SI-01.10 — Costurar a ponte entre as duas pausas
 - **Status:** pending

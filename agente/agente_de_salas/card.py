@@ -1,0 +1,31 @@
+"""Agent Card na forma da A2A v1.0."""
+
+from typing import Any
+
+
+def criar_card(url_do_endpoint: str) -> dict[str, Any]:
+    texto = ["text/plain"]
+    return {
+        "name": "Central de Salas",
+        "description": "Reserva salas de reuniao da Hill Valley Tech.",
+        "provider": {"organization": "Hill Valley Tech", "url": "https://hillvalley.example"},
+        "version": "1.0.0",
+        "supportedInterfaces": [{"url": url_do_endpoint, "protocolBinding": "JSONRPC", "protocolVersion": "1.0"}],
+        "capabilities": {"streaming": False, "pushNotifications": False, "extendedAgentCard": False},
+        "defaultInputModes": texto,
+        "defaultOutputModes": texto,
+        "skills": [
+            {
+                "id": "reservar-sala",
+                "name": "Reservar sala",
+                "description": "Reserva uma sala em um intervalo. Se houver conflito, pergunta qual alternativa usar.",
+                "tags": ["salas", "agenda"],
+                "inputModes": texto,
+                "outputModes": texto,
+                "examples": [
+                    "reservar sala=sala-garagem inicio=2026-11-03T14:00:00-03:00"
+                    " fim=2026-11-03T15:00:00-03:00 responsavel=Marty"
+                ],
+            }
+        ],
+    }
