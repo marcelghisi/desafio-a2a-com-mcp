@@ -1,7 +1,7 @@
 # phase-01-a-ponte — Progress
 
 **Status:** in_progress
-**SIs:** 4/12 completed
+**SIs:** 5/12 completed
 
 ### SI-01.1 — Preparar os dois projetos Python
 - **Status:** completed
@@ -32,9 +32,12 @@
   - `reservar_sala` é `async` e sem `await` entre a checagem e a gravação, porque o SDK roda tools síncronas em threads.
 
 ### SI-01.5 — Pausar a reserva em conflito com input_required
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 10 passing, mais os 8 de `test_reservar.py` rodados de novo
+- **Observations:**
+  - O erro provisório do SI-01.4 foi removido.
+  - Sem alternativas, o erro de execução sai mesmo para cliente sem elicitation, porque nesse caso não há pergunta a fazer.
+  - Até o SI-01.6, um retry com `inputResponses` é tratado como pedido novo e pausa outra vez.
 
 ### SI-01.6 — Concluir a reserva no retry
 - **Status:** pending
