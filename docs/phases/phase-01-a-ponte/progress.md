@@ -1,7 +1,7 @@
 # phase-01-a-ponte — Progress
 
 **Status:** in_progress
-**SIs:** 1/12 completed
+**SIs:** 2/12 completed
 
 ### SI-01.1 — Preparar os dois projetos Python
 - **Status:** completed
@@ -11,9 +11,11 @@
   - O clone limpo foi simulado com uma cópia dos arquivos versionáveis, porque nada deste passo está commitado.
 
 ### SI-01.2 — Subir o servidor MCP com listar_salas e a política
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 16 passing
+- **Observations:**
+  - O servidor ainda sobe sem `REQUEST_STATE_SECRET`; a exigência da chave entra no SI-01.5, como previsto no plano.
+  - O log é uma linha JSON por request. Corpo acima de 1 MiB ou que não é JSON gera a linha com `method` e `id` nulos.
 
 ### SI-01.3 — Aplicar a política em consultar_disponibilidade
 - **Status:** pending
