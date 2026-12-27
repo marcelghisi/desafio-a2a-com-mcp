@@ -1,7 +1,7 @@
 # phase-01-a-ponte — Progress
 
 **Status:** in_progress
-**SIs:** 6/12 completed
+**SIs:** 7/12 completed
 
 ### SI-01.1 — Preparar os dois projetos Python
 - **Status:** completed
@@ -48,9 +48,12 @@
   - `main()` passou a aceitar o TTL como parâmetro, usado só pelo teste de expiração.
 
 ### SI-01.7 — Construir o agente como host MCP
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 22 passing
+- **Observations:**
+  - `Client(keep_open_on_network_error=True)` é necessário: por padrão, uma falha de rede encerra o cliente do SDK.
+  - O cache do cliente foi desligado, para que toda Task nova faça `tools/list` e `resources/read` de fato.
+  - Os testes usam o Python de `servidor-mcp/.venv`, então as dependências dos dois projetos precisam estar instaladas.
 
 ### SI-01.8 — Modelar Tasks, estados e leitura do pedido
 - **Status:** pending
