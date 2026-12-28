@@ -1,7 +1,7 @@
 # phase-01-a-ponte — Progress
 
 **Status:** in_progress
-**SIs:** 11/12 completed
+**SIs:** 12/12 completed
 
 ### SI-01.1 — Preparar os dois projetos Python
 - **Status:** completed
@@ -86,6 +86,8 @@
   - O validador precisa de processos recém-iniciados: as reservas de uma execução mudam a seguinte. Citar no README (SI-01.12).
 
 ### SI-01.12 — Escrever o README e conferir em clone limpo
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** no tests
+- **Observations:**
+  - Comandos do README seguidos em um clone limpo do repositório local: validador com 36 de 36 e código 0, e as duas suítes completas passando (91 no `servidor-mcp`, 127 no `agente`).
+  - Falta repetir a partir do fork no GitHub, depois do push.
