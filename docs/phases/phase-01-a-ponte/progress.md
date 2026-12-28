@@ -1,6 +1,6 @@
 # phase-01-a-ponte — Progress
 
-**Status:** in_progress
+**Status:** completed
 **SIs:** 12/12 completed
 
 ### SI-01.1 — Preparar os dois projetos Python
