@@ -1,0 +1,20 @@
+[project]
+name = "central-de-salas"
+version = "1.0.0"
+description = "Servidor MCP que detem as regras de reserva de salas"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "mcp==2.4.1",
+    "starlette==1.11.2",
+    "uvicorn==0.58.0",
+]
+
+[dependency-groups]
+dev = ["pytest==9.2.0"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
